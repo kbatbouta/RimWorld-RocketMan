@@ -7,7 +7,7 @@ using Verse.AI;
 
 namespace Soyuz.Patches
 {
-    [SoyuzPatch(typeof(Pawn_CallTracker), nameof(Pawn_CallTracker.CallTrackerTick))]
+    [SoyuzPatch(typeof(Pawn_CallTracker), nameof(Pawn_CallTracker.CallTrackerTickInterval))]
     public class Pawn_CallTracker_CallTrackerTick_Patch
     {
         public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions,

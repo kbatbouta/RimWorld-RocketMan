@@ -7,7 +7,7 @@ using Verse;
 
 namespace Soyuz.Patches
 {
-    [SoyuzPatch(typeof(Pawn_PsychicEntropyTracker), nameof(Pawn_PsychicEntropyTracker.PsychicEntropyTrackerTick))]
+    [SoyuzPatch(typeof(Pawn_PsychicEntropyTracker), nameof(Pawn_PsychicEntropyTracker.PsychicEntropyTrackerTickInterval))]
     public class Pawn_PsychicEntropyTracker_PsychicEntropyTrackerTick_Patch
     {
         public static bool Prepare()

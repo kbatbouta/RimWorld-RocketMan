@@ -7,7 +7,7 @@ using Verse.AI;
 
 namespace Soyuz.Patches
 {
-    [SoyuzPatch(typeof(Pawn_MindState), nameof(Pawn_MindState.MindStateTick))]
+    [SoyuzPatch(typeof(Pawn_MindState), nameof(Pawn_MindState.MindStateTickInterval))]
     public class Pawn_MindState_MindStateTick_Patch
     {
         public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions,

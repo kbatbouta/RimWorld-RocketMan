@@ -7,7 +7,7 @@ using Verse.AI;
 
 namespace Soyuz.Patches
 {
-    [SoyuzPatch(typeof(Pawn_AgeTracker), nameof(Pawn_AgeTracker.AgeTick))]
+    [SoyuzPatch(typeof(Pawn_AgeTracker), nameof(Pawn_AgeTracker.AgeTickInterval))]
     public class Pawn_AgeTracker_AgeTick_Patch
     {
         public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions,

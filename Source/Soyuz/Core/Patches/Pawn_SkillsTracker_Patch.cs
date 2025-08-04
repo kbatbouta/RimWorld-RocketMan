@@ -7,7 +7,7 @@ using Verse.AI;
 
 namespace Soyuz.Patches
 {
-    [SoyuzPatch(typeof(Pawn_SkillTracker), nameof(Pawn_SkillTracker.SkillsTick))]
+    [SoyuzPatch(typeof(Pawn_SkillTracker), nameof(Pawn_SkillTracker.SkillsTickInterval))]
     public class Pawn_SkillsTracker_SkillsTick_Patch
     {
         public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions,

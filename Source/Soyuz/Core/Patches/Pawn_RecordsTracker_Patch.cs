@@ -7,7 +7,7 @@ using Verse;
 
 namespace Soyuz.Patches
 {
-    [SoyuzPatch(typeof(Pawn_RecordsTracker), nameof(Pawn_RecordsTracker.RecordsTick))]
+    [SoyuzPatch(typeof(Pawn_RecordsTracker), nameof(Pawn_RecordsTracker.RecordsTickInterval))]
     public class Pawn_RecordsTracker_Patch
     {
         public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions,
