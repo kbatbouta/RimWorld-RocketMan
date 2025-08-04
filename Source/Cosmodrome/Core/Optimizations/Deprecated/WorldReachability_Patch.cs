@@ -9,10 +9,12 @@ namespace RocketMan.Optimizations
 {
     public class WorldReachability_Patch
     {
-        [RocketPatch(typeof(WorldReachability), nameof(WorldReachability.CanReach), parameters = new[] { typeof(int), typeof(int) })]
+        // update this to PlanetTile? or use PlanetTile.tileId instead?
+        [RocketPatch(typeof(WorldReachability), nameof(WorldReachability.CanReach), parameters = new[] { typeof(int), typeof(int) })] 
+
         public static class WorldReachability_CanReach_Patch
         {
-            internal static HashSet<int> visitedTiles;
+            internal static HashSet<int> visitedTiles; // list of PlanetTile.tileId, 
 
             internal static int visitedTilesCount;
             internal static int islandCounter;
@@ -50,46 +52,65 @@ namespace RocketMan.Optimizations
                     }
                 }
             }
-
+            // Eventually need to migrate GenerateIslands to use new PlanetTile and PlanetLayer system
+            // For now, quick fix is to update method names to match the new source code
+            // TODO: Migrate GenerateIslands to use PlanetTile and PlanetLayer
             public static void GenerateIslands()
             {
                 var world = Find.World;
-                var offsets = Find.WorldGrid.tileIDToNeighbors_offsets;
-                var tilesIDsFromNeighbor = Find.WorldGrid.tileIDToNeighbors_values;
+                var offsets = Find.WorldGrid.UnsafeTileIDToNeighbors_offsets; //  List<int> , new is NativeArray<int>
+                var layer = Find.WorldGrid.surface; 
 
-                var queue = new Queue<Pair<int, int>>(100);
+                // PlanetTile still contains tileId - reference PlanetTile.tileId instead?
+                // var tilesIDsFromNeighbor = Find.WorldGrid.UnsafeTileIDToNeighbors_values; 
+                // this returns NativeArray<PlanetTile> - change all references to this var to use NativeArray methods
 
+                var tilesIDsFromNeighbor = Find.WorldGrid.UnsafeTileIDToNeighbors_values; 
+                var queue = new Queue<Pair<int, int>>(100);                              
+
+                // PlanetTiles instatiated on demand, pass int but build PlanetTile on demand
                 var passableTiles = new List<int>();
 
-                for (var i = 0; i < Find.WorldGrid.TilesCount; i++)
-                    if (!world.Impassable(i))
+                // IS ORBIT A PASSABLE LAYER!?
+                for (var i = 0; i < Find.WorldGrid.TilesCount; i++) 
+                {
+                    if (!world.Impassable(new PlanetTile(i, layer))) { 
                         passableTiles.Add(i);
+                    }
+                }
 
                 var currentIslandCounter = 0;
 
-                IEnumerable<int> GetNeighbors(int tile)
-                {
-                    var limit = tile + 1 < offsets.Count ? offsets[tile + 1] : tilesIDsFromNeighbor.Count;
-                    for (var k = offsets[tile]; k < limit; k++)
-                        yield return tilesIDsFromNeighbor[k];
-                }
-
                 while (visitedTilesCount < passableTiles.Count && world == Find.World || queue.Count > 0)
+                {
                     if (queue.Count > 0)
                     {
+                        // 1. dequeue and instantiate info
                         var current = queue.Dequeue();
                         var currentIsland = current.First;
                         var currentTile = current.Second;
+                        var currentTileNeighbors = new List<PlanetTile>();
+
+                        // grab neighbors 
+                        Find.WorldGrid.GetTileNeighbors(
+                            new PlanetTile(currentTile, layer.layerId),
+                            currentTileNeighbors
+                            );
+
+                        // 2. visited tiles + visitedTilesCount for while loop after
                         visitedTilesCount++;
                         visitedTiles.Add(currentTile);
 
+                        // tiles to Island maps tile -> island
                         tilesToIsland[currentTile] = currentIsland;
-                        foreach (var neighbor in GetNeighbors(currentTile))
+
+                        // for each neighbor, check if it is impassable or already visited
+                        foreach (var neighbor in currentTileNeighbors)
                             if (tilesToIsland[neighbor] == currentIsland && tilesToIsland[neighbor] != 0 ||
                                 world.Impassable(neighbor))
                             {
                             }
-                            else if (tilesToIsland[neighbor] == 0)
+                            else if (tilesToIsland[neighbor] == 0) // 
                             {
                                 tilesToIsland[neighbor] = currentIsland;
                                 queue.Enqueue(new Pair<int, int>(currentIsland, neighbor));
@@ -106,17 +127,19 @@ namespace RocketMan.Optimizations
                                     }
                             }
                     }
-                    else
+                    else 
                     {
-                        var randomTile = passableTiles.RandomElement();
-                        if (Find.World.Impassable(randomTile))
+                        var randomTileId = passableTiles.RandomElement();
+                        var randomPlanetTile = new PlanetTile(randomTileId, layer.layerId);
+                        if (Find.World.Impassable(randomPlanetTile))
                             continue;
-                        if (tilesToIsland[randomTile] != 0)
+                        if (tilesToIsland[randomTileId] != 0)
                             continue;
                         var nextIsland = islandCounter++;
                         currentIslandCounter = 1;
-                        queue.Enqueue(new Pair<int, int>(nextIsland, randomTile));
+                        queue.Enqueue(new Pair<int, int>(nextIsland, randomTileId)); // CHECK MEMORY USAGE WITH THIS
                     }
+                } // endif
 
                 for (var i = 0; i < tilesToIsland.Length; i++)
                     if (islands.TryGetValue(tilesToIsland[i], out var island))
