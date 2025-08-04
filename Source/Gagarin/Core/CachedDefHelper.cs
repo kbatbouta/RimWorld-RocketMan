@@ -131,10 +131,9 @@ namespace Gagarin
             };
             using StringReader input = new StringReader(File.ReadAllText(GagarinEnvironmentInfo.UnifiedXmlFilePath));
             using XmlReader xmlReader = XmlReader.Create(input, settings);
-            LoadableXmlAsset defaultLoadable = new LoadableXmlAsset(Context.Core.Name, GagarinEnvironmentInfo.UnifiedXmlFilePath, "<Empty />")
-            {
-                mod = Context.Core
-            };
+            // default loadable - fallback asset on loadtime 
+            // not used for anything else - drop filepath? 
+            LoadableXmlAsset defaultLoadable = new LoadableXmlAsset(Context.Core.Name, "<Empty />");
             string path;
             XmlNode defXml;
             assets.Clear();
