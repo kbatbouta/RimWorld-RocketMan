@@ -8,6 +8,10 @@ using HarmonyLib;
 using RocketMan;
 using Verse;
 
+// 1.5 -> 1.6 
+// LoadableXmlAsset constructor signature changed - two ctors now 
+// needs to check both string-based & FileInfo-based constructors
+
 namespace Gagarin
 {
     public static class LoadableXmlAsset_Constructor_Patch
@@ -15,12 +19,47 @@ namespace Gagarin
         [Main.OnInitialization]
         public static void Start()
         {
-            Finder.Harmony.Patch(AccessTools.Constructor(typeof(LoadableXmlAsset), new[] { typeof(string), typeof(string), typeof(string) }),
-                postfix: new HarmonyMethod(
-                    AccessTools.Method(typeof(LoadableXmlAsset_Constructor_Patch), nameof(LoadableXmlAsset_Constructor_Patch.Postfix))));
+            // ORIG HARMONY PATCH
+            // Finder.Harmony.Patch(AccessTools.Constructor(typeof(LoadableXmlAsset), new[] { typeof(string), typeof(string), typeof(string) }),
+            //     postfix: new HarmonyMethod(
+            //         AccessTools.Method(typeof(LoadableXmlAsset_Constructor_Patch), nameof(LoadableXmlAsset_Constructor_Patch.Postfix))));
+
+            // 1. check which constructor is used
+
+            var ctor_string = AccessTools.Constructor(typeof(LoadableXmlAsset), new[] { typeof(string), typeof(string) });
+            if (ctor_string != null)
+            {
+                // Patch the original constructor
+                Finder.Harmony.Patch(ctor_string,
+                    postfix: new HarmonyMethod(
+                        AccessTools.Method(typeof(LoadableXmlAsset_Constructor_Patch), nameof(LoadableXmlAsset_Constructor_Patch.PostfixString))));
+            }
+
+            var ctor_fileInfo = AccessTools.Constructor(typeof(LoadableXmlAsset), new[] { typeof(FileInfo), typeof(ModContentPack) });
+            if (ctor_fileInfo != null)
+            {
+                // Patch the FileInfo-based constructor
+                Finder.Harmony.Patch(ctor_fileInfo,
+                    postfix: new HarmonyMethod(
+                        AccessTools.Method(typeof(LoadableXmlAsset_Constructor_Patch), nameof(LoadableXmlAsset_Constructor_Patch.PostfixFile))));
+            }
         }
 
-        public static void Postfix(LoadableXmlAsset __instance, string contents)
+        // 2. patch constructor by param
+        public static void PostfixString(LoadableXmlAsset __instance, string str)
+        {
+            Process(__instance, str);
+        }
+
+        public static void PostfixFile(LoadableXmlAsset __instance, FileInfo file, ModContentPack mod) 
+        {
+            string text = File.ReadAllText(file.FullName);   
+            Process(__instance, text);
+        }
+
+        // 3. Process contents - original method converted to helper
+        // Smoke crack and it works
+        public static void Process(LoadableXmlAsset __instance, string contents)
         {
             if (Context.IsLoadingModXML || Context.IsLoadingPatchXML)
             {
