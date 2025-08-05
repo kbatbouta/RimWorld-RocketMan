@@ -4,6 +4,7 @@ using System.IO;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
+using System.Diagnostics;
 using HarmonyLib;
 using RocketMan;
 using Verse;
@@ -11,6 +12,7 @@ using Verse;
 // 1.5 -> 1.6 
 // LoadableXmlAsset constructor signature changed - two ctors now 
 // needs to check both string-based & FileInfo-based constructors
+// 
 
 namespace Gagarin
 {
@@ -18,37 +20,30 @@ namespace Gagarin
     {
         [Main.OnInitialization]
         public static void Start()
-        {
-            // ORIG HARMONY PATCH
-            // Finder.Harmony.Patch(AccessTools.Constructor(typeof(LoadableXmlAsset), new[] { typeof(string), typeof(string), typeof(string) }),
-            //     postfix: new HarmonyMethod(
-            //         AccessTools.Method(typeof(LoadableXmlAsset_Constructor_Patch), nameof(LoadableXmlAsset_Constructor_Patch.Postfix))));
-
+        { 
             // 1. check which constructor is used
-
             var ctor_string = AccessTools.Constructor(typeof(LoadableXmlAsset), new[] { typeof(string), typeof(string) });
-            if (ctor_string != null)
+            var postfixString = AccessTools.Method(typeof(LoadableXmlAsset_Constructor_Patch), nameof(PostfixString));
+            ;
+            if (ctor_string != null && postfixString != null)
             {
-                // Patch the original constructor
-                Finder.Harmony.Patch(ctor_string,
-                    postfix: new HarmonyMethod(
-                        AccessTools.Method(typeof(LoadableXmlAsset_Constructor_Patch), nameof(LoadableXmlAsset_Constructor_Patch.PostfixString))));
+                
+                Finder.Harmony.Patch(ctor_string, postfix: new HarmonyMethod(postfixString));
             }
 
             var ctor_fileInfo = AccessTools.Constructor(typeof(LoadableXmlAsset), new[] { typeof(FileInfo), typeof(ModContentPack) });
-            if (ctor_fileInfo != null)
+            var postfixFile = AccessTools.Method(typeof(LoadableXmlAsset_Constructor_Patch), nameof(PostfixFile));
+
+            if (ctor_fileInfo != null && postfixFile != null)
             {
-                // Patch the FileInfo-based constructor
-                Finder.Harmony.Patch(ctor_fileInfo,
-                    postfix: new HarmonyMethod(
-                        AccessTools.Method(typeof(LoadableXmlAsset_Constructor_Patch), nameof(LoadableXmlAsset_Constructor_Patch.PostfixFile))));
+                Finder.Harmony.Patch(ctor_fileInfo, postfix: new HarmonyMethod(postfixFile));
             }
         }
 
         // 2. patch constructor by param
-        public static void PostfixString(LoadableXmlAsset __instance, string str)
+        public static void PostfixString(LoadableXmlAsset __instance, string text)
         {
-            Process(__instance, str);
+            Process(__instance, text);
         }
 
         public static void PostfixFile(LoadableXmlAsset __instance, FileInfo file, ModContentPack mod) 
@@ -59,7 +54,7 @@ namespace Gagarin
 
         // 3. Process contents - original method converted to helper
         // Smoke crack and it works
-        public static void Process(LoadableXmlAsset __instance, string contents)
+        private static void Process(LoadableXmlAsset __instance, string contents)
         {
             if (Context.IsLoadingModXML || Context.IsLoadingPatchXML)
             {

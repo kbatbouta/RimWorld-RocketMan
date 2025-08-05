@@ -152,10 +152,13 @@ namespace Gagarin
                 defXml = document.ImportNode(element.FirstChild, true);
                 path = element.GetAttribute("path");
 
+                // small patch here to *actually* use a default loadable, not sure why this wasnt in the orig code. 
                 if (Context.XmlAssets.TryGetValue(path, out LoadableXmlAsset asset))
                     assets[defXml] = asset;
+                else
+                    assets[defXml] = defaultLoadable;
 
-                document.DocumentElement.AppendChild(defXml);
+                    document.DocumentElement.AppendChild(defXml);
             }
 
             stopwatch.Stop();
