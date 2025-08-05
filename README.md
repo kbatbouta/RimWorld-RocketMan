@@ -1,9 +1,12 @@
 # <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=2479389928&searchtext=">RimWorld-RocketMan</a>
 
-[![Build](https://github.com/kbatbouta/RimWorld-RocketMan/actions/workflows/main.yml/badge.svg)](https://github.com/kbatbouta/RimWorld-RocketMan/actions/workflows/main.yml) ![Version](https://img.shields.io/badge/Rimworld-1.2-brightgreen.svg)
+[![Build](https://github.com/kbatbouta/RimWorld-RocketMan/actions/workflows/main.yml/badge.svg)](https://github.com/kbatbouta/RimWorld-RocketMan/actions/workflows/main.yml) ![Version](https://img.shields.io/badge/Rimworld-1.6-brightgreen.svg)
 
 ![Alt text](https://github.com/kbatbouta/RimWorld-RocketMan/blob/master/Textures/RocketMan/UI/rocketman_main.png?raw=true)
 
+
+## DISCLAIMER: 
+I am not the original mod dev, this is a hackjob of ghetto crack code i put together over two days, I have no clue if it actually helps and there's a VERY good chance it might brick your save - PLS SAVE OFTEN. Anyways I need people to test it so here it is I guess, I'll fix things as they come along. 
 
 ## Description:
 
