@@ -24,10 +24,9 @@ namespace Gagarin
             // 1. check which constructor is used
             var ctor_string = AccessTools.Constructor(typeof(LoadableXmlAsset), new[] { typeof(string), typeof(string) });
             var postfixString = AccessTools.Method(typeof(LoadableXmlAsset_Constructor_Patch), nameof(PostfixString));
-            ;
+
             if (ctor_string != null && postfixString != null)
             {
-                
                 Finder.Harmony.Patch(ctor_string, postfix: new HarmonyMethod(postfixString));
             }
 
@@ -52,8 +51,7 @@ namespace Gagarin
             Process(__instance, text);
         }
 
-        // 3. Process contents - original method converted to helper
-        // Smoke crack and it works
+        // 3. Process contents via helper
         private static void Process(LoadableXmlAsset __instance, string contents)
         {
             if (Context.IsLoadingModXML || Context.IsLoadingPatchXML)
