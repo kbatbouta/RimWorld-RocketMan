@@ -10,10 +10,14 @@ using System.Text;
 using Verse;
 using static Mono.Security.X509.X520;
 
-// 1.5 -> 1.6 
+// This file primarily handles patching of the LoadableXmlAsset constructor.
+// In particular, it patches the constructor ensuring both instnaces utilized correctly
+// It does this to compute the hashes of the XML content being loaded, which is essential for caching and asset management.
+// Additionally, it adds the filepath (id) to the HashSet<string> Context.assets 
+
+// 1.5 -> 1.6
 // LoadableXmlAsset constructor signature changed - two ctors now 
 // needs to check both string-based & FileInfo-based constructors
-// 
 
 namespace Gagarin
 {
@@ -45,14 +49,14 @@ namespace Gagarin
         // 2. patch constructor by param
         public static void PostfixString(LoadableXmlAsset __instance, string text)
         {
-            Log.Message($"GAGARIN: LoadableXmlAsset_Constructor_Patch.PostfixString: {__instance.name} in {__instance.fullFolderPath}");
-            Log.Message($"GAGARIN: LoadableXmlAsset_Constructor_Patch.PostfixString: {text}");
+            // Log.Message($"GAGARIN: LoadableXmlAsset_Constructor_Patch.PostfixString: {__instance.name} in {__instance.fullFolderPath}");
+            // Log.Message($"GAGARIN: LoadableXmlAsset_Constructor_Patch.PostfixString: {text}");
             Process(__instance, text);
         }
 
         public static void PostfixFile(LoadableXmlAsset __instance, FileInfo file, ModContentPack mod) 
         {
-            Log.Message($"GAGARIN: LoadableXmlAsset_Constructor_Patch.PostfixFile: {__instance.name} in {__instance.fullFolderPath}");
+            // Log.Message($"GAGARIN: LoadableXmlAsset_Constructor_Patch.PostfixFile: {__instance.name} in {__instance.fullFolderPath}");
             string contents = __instance.xmlDoc.OuterXml;
             Process(__instance, contents);
         }
