@@ -1,13 +1,14 @@
-﻿using System;
+﻿using HarmonyLib;
+using RocketMan;
+using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
-using System.Diagnostics;
-using HarmonyLib;
-using RocketMan;
 using Verse;
+using static Mono.Security.X509.X520;
 
 // 1.5 -> 1.6 
 // LoadableXmlAsset constructor signature changed - two ctors now 
@@ -21,34 +22,39 @@ namespace Gagarin
         [Main.OnInitialization]
         public static void Start()
         { 
+
             // 1. check which constructor is used
             var ctor_string = AccessTools.Constructor(typeof(LoadableXmlAsset), new[] { typeof(string), typeof(string) });
-            var postfixString = AccessTools.Method(typeof(LoadableXmlAsset_Constructor_Patch), nameof(PostfixString));
 
-            if (ctor_string != null && postfixString != null)
+            if (ctor_string != null)
             {
-                Finder.Harmony.Patch(ctor_string, postfix: new HarmonyMethod(postfixString));
+                Finder.Harmony.Patch(ctor_string,
+                    postfix: new HarmonyMethod(AccessTools.Method(typeof(LoadableXmlAsset_Constructor_Patch), nameof(PostfixString))));
             }
 
             var ctor_fileInfo = AccessTools.Constructor(typeof(LoadableXmlAsset), new[] { typeof(FileInfo), typeof(ModContentPack) });
-            var postfixFile = AccessTools.Method(typeof(LoadableXmlAsset_Constructor_Patch), nameof(PostfixFile));
 
-            if (ctor_fileInfo != null && postfixFile != null)
+            if (ctor_fileInfo != null)
             {
-                Finder.Harmony.Patch(ctor_fileInfo, postfix: new HarmonyMethod(postfixFile));
+                Finder.Harmony.Patch(ctor_fileInfo, 
+                    postfix: new HarmonyMethod(AccessTools.Method(typeof(LoadableXmlAsset_Constructor_Patch), nameof(PostfixFile))));
+
             }
         }
 
         // 2. patch constructor by param
         public static void PostfixString(LoadableXmlAsset __instance, string text)
         {
+            Log.Message($"GAGARIN: LoadableXmlAsset_Constructor_Patch.PostfixString: {__instance.name} in {__instance.fullFolderPath}");
+            Log.Message($"GAGARIN: LoadableXmlAsset_Constructor_Patch.PostfixString: {text}");
             Process(__instance, text);
         }
 
         public static void PostfixFile(LoadableXmlAsset __instance, FileInfo file, ModContentPack mod) 
         {
-            string text = File.ReadAllText(file.FullName);   
-            Process(__instance, text);
+            Log.Message($"GAGARIN: LoadableXmlAsset_Constructor_Patch.PostfixFile: {__instance.name} in {__instance.fullFolderPath}");
+            string contents = __instance.xmlDoc.OuterXml;
+            Process(__instance, contents);
         }
 
         // 3. Process contents via helper
@@ -60,7 +66,7 @@ namespace Gagarin
                 {
                     string current    = AssetHashingUtility.CalculateHashMd5(contents);
                     UInt64 currentInt = AssetHashingUtility.CalculateHash(contents);
-                    string id         = __instance.GetLoadableId();
+                    string id         = __instance.GetLoadableId(); // full filepath
 
                     lock (Context.AssetsHashes)
                     {

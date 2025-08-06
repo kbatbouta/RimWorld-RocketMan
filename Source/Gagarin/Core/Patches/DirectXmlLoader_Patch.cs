@@ -16,6 +16,7 @@ namespace Gagarin
                 {
                     try
                     {
+                        Logger.Message("GAGARIN: Succeded in LoadableXmlAsset:");
                         CachedDefHelper.Register(__result, node, loadingAsset);
                     }
                     catch (Exception er)
